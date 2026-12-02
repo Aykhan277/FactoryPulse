@@ -1,0 +1,1 @@
+"""FactoryPulse backend application package."""

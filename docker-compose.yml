@@ -1,0 +1,52 @@
+﻿services:
+  db:
+    image: postgres:16-alpine
+    container_name: factorypulse-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-factorypulse}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-factorypulse}
+      POSTGRES_DB: ${POSTGRES_DB:-factorypulse}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-factorypulse} -d ${POSTGRES_DB:-factorypulse}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: factorypulse-backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-factorypulse}:${POSTGRES_PASSWORD:-factorypulse}@db:5432/${POSTGRES_DB:-factorypulse}
+      SIMULATION_INTERVAL_SEC: "2.5"
+      CORS_ORIGINS: http://localhost:5173,http://localhost:3000,http://localhost:8080
+    ports:
+      - "8002:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: factorypulse-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+
