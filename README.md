@@ -1,52 +1,61 @@
-﻿# FactoryPulse
+# FactoryPulse
 
-> Know your machines. Predict the unexpected.
+A portfolio prototype for monitoring a simulated industrial fleet and exploring predictive-maintenance workflows.
 
-FactoryPulse is an industrial monitoring and predictive-maintenance prototype built with React, TypeScript, FastAPI, SQLAlchemy, PostgreSQL, and Scikit-learn.
+> **Simulation scope:** telemetry, machines, anomaly scenarios and recommendations are simulated. FactoryPulse does not connect to physical PLC/SCADA equipment and does not provide validated industrial failure predictions.
 
-> Simulation notice: All machine telemetry, fault scenarios, anomaly triggers, and maintenance recommendations use simulated data. No physical PLC/SCADA connection or validated industrial failure predictions are provided.
+## What it demonstrates
 
-## Features
-- Real-time dashboard for five simulated machines
-- Z-score and Isolation Forest anomaly detection
-- Machine health scoring (0-100)
-- Alert lifecycle and maintenance recommendations
-- Equipment monitoring and scenario injection
+- Live-style dashboard for five simulated machines, with REST data and WebSocket telemetry
+- Z-score and Isolation Forest anomaly detection, plus a 0–100 machine health score
+- Alert acknowledgement/resolution and maintenance task workflows
 - Fleet analytics and CSV export
-- REST API and WebSocket telemetry
 
 ## Architecture
-- Backend: FastAPI, SQLAlchemy, PostgreSQL / SQLite, Scikit-learn
-- Frontend: React, TypeScript, Vite, Tailwind CSS, Recharts
-- Infrastructure: Docker Compose, PostgreSQL, Nginx
 
-## Local Development
+```mermaid
+flowchart LR
+  UI[React + TypeScript dashboard] -->|REST and WebSocket| API[FastAPI service]
+  API --> ORM[SQLAlchemy]
+  ORM --> DB[(PostgreSQL or SQLite)]
+  API --> ML[scikit-learn anomaly detection]
+```
 
-Backend:
-- cd backend
-- pip install -r requirements.txt
-- uvicorn app.main:app --reload --host 127.0.0.1 --port 8002
+**Stack:** React, TypeScript, Vite, Tailwind CSS, Recharts, FastAPI, SQLAlchemy, PostgreSQL/SQLite, scikit-learn, Docker Compose and Nginx.
 
-Frontend:
-- cd frontend
-- npm ci
-- npm run dev
+## Run locally
 
-Local URLs:
-- Frontend: http://localhost:5173
-- Backend: http://localhost:8002
-- Swagger: http://localhost:8002/docs
+Backend (Python environment with `backend/requirements.txt` installed):
 
-## Docker
-- Run: docker compose up --build
-- Frontend: http://localhost:3000
-- Backend: http://localhost:8002
-- Swagger: http://localhost:8002/docs
+```powershell
+cd backend
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8002
+```
 
-## Tests
-- Backend: python -m pytest -v
-- Frontend: npm test
-- Frontend build: npm run build
+Frontend (Node.js installed):
 
-## Project Scope
-This is a portfolio MVP demonstrating industrial telemetry simulation, anomaly detection, monitoring workflows, and maintenance analytics. It is not a production industrial control or certified predictive-maintenance system.
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Open `http://localhost:5173`; the API and Swagger UI are at `http://localhost:8002` and `/docs`.
+
+## Run with Docker
+
+```sh
+docker compose up --build
+```
+
+The Compose services bind to loopback. The frontend is at `http://localhost:3000`, with the API at `http://localhost:8002` and Swagger at `/docs`.
+
+## Checks
+
+- Backend: `python -m pytest -v` — 3 passed
+- Frontend: `npm test` — 1 passed
+- Production build: `npm run build` — passed; Vite reports a large main JavaScript chunk (~716 kB), which is a future optimization opportunity
+
+## Limits
+
+This is a portfolio MVP, not a production industrial control, safety, or certified predictive-maintenance system. The app uses demonstration data and has not been validated against operational equipment. No license file is currently included.
